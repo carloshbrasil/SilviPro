@@ -1,0 +1,59 @@
+﻿CREATE TABLE
+TRUNCATE TABLE
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ id_teste | categoria |  modelo   |            papel             |                         regra                         | situacao |                                                      resumo_obtido                                                       
+----------+-----------+-----------+------------------------------+-------------------------------------------------------+----------+--------------------------------------------------------------------------------------------------------------------------
+ TP-01    | Positivo  | P06       | silvipro_operador            | E03-P09 / RLS unidade                                 | APROVADO | Retornou 5 atividades da UP-01 e 0 de outras unidades
+ TP-02    | Positivo  | P06       | silvipro_operador            | RN-P06-01 (execucao autorizada)                       | APROVADO | Insercao concluida com sucesso (ROLLBACK_OK:5) e revertida para preservar base
+ TP-03    | Positivo  | P06       | silvipro_tecnico             | DN-P06-08 (conferencia com parecer RT)                | APROVADO | Conferencia registrada com sucesso (ROLLBACK_OK:3)
+ TP-04    | Positivo  | P12       | silvipro_operador            | DN-P12-04 (uso dentro do saldo)                       | APROVADO | Uso registrado com sucesso (ROLLBACK_OK:2)
+ TP-05    | Positivo  | P12       | silvipro_resp_tecnica        | RN-P12-04 (decisao RT substituicao)                   | APROVADO | Atualizacao permitida e validada (1 linha afetada)
+ TP-06    | Positivo  | P14       | silvipro_tecnico             | RN-P14-03 (retificacao encadeada)                     | APROVADO | Emissao 3 registrada preservando emissoes 1 e 2 (ROLLBACK_OK:3)
+ TP-07    | Positivo  | P16       | silvipro_produtor            | E05-P05 / RLS unidade produtor                        | APROVADO | Insercao aprovada e RLS isolou UP-02 (ROLLBACK_OK:6:5:0)
+ TP-08    | Positivo  | P16       | silvipro_gestor              | R119 / RN-P16-03 (decisao e encaminhamento)           | APROVADO | Decisao e encaminhamento registrados (ROLLBACK_OK:4:3)
+ TP-09    | Positivo  | core      | silvipro_admin_org           | E02-P10 (gestao participacao propria org)             | APROVADO | Atualizacao permitida dentro da organizacao 1 (1 linha afetada)
+ TN-01    | Negativo  | P06       | silvipro_operador            | E03-P07 / R049 (operador nao confere)                 | APROVADO | permissão negada para tabela conferencia_execucao
+ TN-02    | Negativo  | core/P06  | silvipro_gestor              | E02-P17 (gestor nao valida orientacao)                | APROVADO | permissão negada para tabela versao_orientacao
+ TN-03    | Negativo  | P14       | silvipro_produtor            | TR-06 (produtor sem acesso direto a P14)              | APROVADO | permissão negada para esquema p14_veterinario
+ TN-04    | Negativo  | core      | silvipro_admin_org           | E02-P17 (admin nao edita conteudo tecnico)            | APROVADO | permissão negada para tabela atividade_manejo
+ TN-05    | Negativo  | P16       | silvipro_produtor            | E02-P15 / RLS (isolamento entre unidades)             | APROVADO | SELECT UP-02=0 linhas; INSERT bloqueado: a nova linha viola a política de segurança no nível de linha da tabela "solicit
+ TN-06    | Negativo  | P06       | silvipro_operador (suspenso) | E02-P28 (desligamento/suspensao bloqueia RLS)         | APROVADO | Retornou 0 linhas para pessoa_id=10 (status=suspensa)
+ TN-07    | Negativo  | P06       | silvipro_tecnico             | DN-G09 (proibicao de DELETE de historico)             | APROVADO | permissão negada para tabela conferencia_execucao
+ TN-08    | Negativo  | core      | postgres (integridade)       | PK duplicada e FK inexistente                         | APROVADO | PK: duplicar valor da chave viola a restrição de unicidade "organizacao_pkey" | FK: inserção ou atualização em tabela "a
+ TN-09    | Negativo  | P12       | postgres                     | DN-G07 (CHECK quantidade >= 0)                        | APROVADO | a nova linha da relação "item_entrega" viola a restrição de verificação "item_entrega_quantidade_declarada_check"
+ TN-10    | Negativo  | P06       | postgres (trigger)           | RN-P06-05 (nao reabrir / nao cancelar em conferencia) | APROVADO | Reabertura: RN-P06-05 violada: atividade ATIV-2026-001 em status "concluida" e definitiva e nao pode ser reaberta ou alt
+ TN-11    | Negativo  | P06       | silvipro_tecnico             | DN-P06-08 (orientacao retirada exige parecer RT)      | APROVADO | DN-P06-08 violada: a versao de orientacao usada foi retirada; conclusao bloqueada ate registro de parecer da Responsavel
+ TN-12    | Negativo  | P12       | silvipro_operador            | RN-P12-02 / DN-P12-04 (item divergente e saldo)       | APROVADO | Divergente: RN-P12-02 / DN-P12-05 violada: item de entrega 2 esta em situacao "divergente" e nao possui autorizacao para
+ TN-13    | Negativo  | P14 / P06 | silvipro_gestor              | DN-P14-05 / E08-P07 (restricao vet bloqueia P06)      | APROVADO | DN-P14-05 / E08-P07 violada: existe(m) 1 restricao(oes) veterinaria(s) vigente(s) impedindo a liberacao de atividade sob
+ TN-14    | Negativo  | P14       | postgres (trigger)           | RN-P14-03 (imutabilidade de parecer)                  | APROVADO | RN-P14-03 / E08-P09 violada: manifestacao 1 ja registrada e imutavel; crie nova emissao referenciando manifestacao_anter
+ TN-15    | Negativo  | P16       | postgres (trigger)           | DN-P16-01 / DN-P16-04 (cancelamento e ciclo)          | APROVADO | Cancelamento: DN-P16-01 violada: solicitacao SOL-2026-001 ja foi encaminhada e nao pode ser cancelada retroativamente. |
+(24 linhas)
+
+ total_testes | aprovados | reprovados 
+--------------+-----------+------------
+           24 |        24 |          0
+(1 linha)
+
