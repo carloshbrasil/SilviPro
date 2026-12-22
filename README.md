@@ -1,132 +1,242 @@
-# Projeto Academico de Banco de Dados — SilviPro (P06, P12, P14 e P16)
+<div align="center">
+  <img src="documentacao/Logo%20SilviPro.jpeg" alt="Logo SilviPro" width="220" />
 
-Projeto completo de modelagem, implementacao, seguranca, validacao e documentacao academica (normas ABNT) do banco de dados do sistema **SilviPro**, focado nos quatro modelos de negocio **P06**, **P12**, **P14** e **P16**, utilizando **PostgreSQL** hospedado e administrado na plataforma **Supabase**.
+  <h1>SilviPro — Banco de Dados Relacional</h1>
+  <p>
+    <strong>Modelagem, implementação, segurança (RBAC + RLS) e validação do banco de dados relacional do sistema SilviPro para os processos de negócio P06, P12, P14 e P16.</strong>
+  </p>
 
----
-
-## 1. Objetivo do Projeto
-
-Projetar, implementar e validar um banco de dados relacional normalizado em Terceira Forma Normal (3FN), seguro e pronto para demonstracao pratica ao vivo, fundamentado integralmente na documentacao original de Analise de Software Orientada a Objetos (ASOO) do projeto **SilviPro** (Instituto de Apoio a Producao Silvipastoril — IAPS):
-
-- **P06** — Executar e conferir operacao de campo;
-- **P12** — Receber e conferir mudas florestais;
-- **P14** — Solicitar e incorporar parecer veterinario ao acompanhamento;
-- **P16** — Analisar e encaminhar solicitacoes de atendimento tecnico.
-
----
-
-## 2. Tecnologias Utilizadas
-
-- **PostgreSQL (SGBD):** motor relacional responsavel por tabelas, integridade referencial, transacoes ACID, funcoes/triggers PL/pgSQL, views (`security_invoker`), controle de papeis (`ROLE`/`GRANT`/`REVOKE`) e **Row Level Security (RLS)**.
-- **Supabase (Plataforma de Hospedagem e Administracao):** infraestrutura gerenciada em nuvem (plano gratuito) com **SQL Editor**, **Table Editor**, **Schema Visualizer** e painel de **Policies/Roles**.
-- **SQL:** linguagem declarativa DDL, DML, DQL, DCL e TCL compativel com o SQL Editor do Supabase.
-- **Draw.io (Diagrams.net):** diagramas conceituais/logicos em notacao Crow's Foot (`.drawio`, `.svg` e `.png`).
-- **Microsoft Word / Google Docs (`.docx`):** documento academico estruturado conforme normas ABNT.
-- **GitHub:** organizacao e versionamento dos artefatos (sem armazenamento de senhas ou chaves privadas).
+  <p>
+    <img src="https://img.shields.io/badge/PostgreSQL-15%2B-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 15+" />
+    <img src="https://img.shields.io/badge/Supabase-Ready-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase Ready" />
+    <img src="https://img.shields.io/badge/Modelagem-3FN-0A66C2?style=for-the-badge" alt="Normalização 3FN" />
+    <img src="https://img.shields.io/badge/Arquitetura-5%20Schemas%20%7C%2042%20Tabelas-2E7D32?style=for-the-badge" alt="5 Schemas e 42 Tabelas" />
+    <img src="https://img.shields.io/badge/Seguran%C3%A7a-6%20Roles%20%7C%2035%20Policies%20RLS-B45309?style=for-the-badge" alt="6 Roles e 35 Políticas RLS" />
+    <img src="https://img.shields.io/badge/Testes-24%2F24%20Aprovados-16A34A?style=for-the-badge" alt="24 de 24 Testes Aprovados" />
+  </p>
+</div>
 
 ---
 
-## 3. Organizacao dos Arquivos do Projeto
+## Sobre o Projeto
+
+O **SilviPro** é um sistema de apoio ao acompanhamento técnico integrado de **sistemas silvipastoris** — ambientes produtivos que combinam simultaneamente **árvores, pastagens e animais** em uma mesma unidade produtiva — concebido para o **Instituto de Apoio à Produção Silvipastoril (IAPS)** e organizações parceiras.
+
+Este repositório reúne o projeto completo de banco de dados relacional desenvolvido na disciplina de **Banco de Dados** do curso de **Bacharelado em Engenharia de Computação** do **Instituto Federal Fluminense (IFF) — Campus Bom Jesus do Itabapoana**, sob orientação do **Prof. Halisson**.
+
+Mais do que armazenar cadastros, o banco impõe diretamente na camada do **PostgreSQL** (compatível com **Supabase**):
+- Integridade referencial e normalização até a **Terceira Forma Normal (3FN)**;
+- Máquinas de estado, imutabilidade de histórico e regras de integração entre processos via **triggers PL/pgSQL**;
+- Princípio do menor privilégio por papel de negócio (**RBAC**) com granularidade até o nível de coluna;
+- Isolamento rigoroso por organização, unidade produtiva e status de participação via **Row Level Security (RLS)**.
+
+### Fronteira de Escopo
+
+Conforme a documentação original do SilviPro, permanecem **explicitamente fora do escopo** desta versão: contabilidade, compras, vendas, gestão de estoque comercial (ERP), emissão fiscal, prontuário clínico veterinário completo, certificação oficial, decisão agronômica automática e operação offline com sincronização.
+
+---
+
+## Processos de Negócio Modelados
+
+A base de dados adota uma arquitetura modular em **5 schemas**, integrando um núcleo compartilhado (`core`) aos quatro processos de negócio delimitados:
+
+| Schema | Processo / Domínio | Tabelas | View (`security_invoker`) | Responsabilidade Principal |
+| :--- | :--- | :---: | :--- | :--- |
+| `core` | Núcleo Institucional e Operacional | 13 | `vw_resumo_unidades_vinculos` | Organizações, unidades produtivas, vínculos, pessoas, participações, áreas de manejo, lotes animais, orientações, atividades, ocorrências, visitas e evidências. |
+| `p06_operacao` | **P06** — Executar e conferir operação de campo | 8 | `vw_atividades_execucao_conferencia` | Liberação com dupla confirmação, períodos de execução e retrabalho, participantes, suspensões com realizado parcial, conferências técnicas e avaliações agronômicas posteriores. |
+| `p12_mudas` | **P12** — Receber e conferir mudas florestais | 8 | `vw_saldo_uso_mudas_conferidas` | Viveiros fornecedores, lotes, documentos de procedência, entregas físicas, separação entre quantidade declarada e conferida, decisões da RT sobre substituição e rastreio de uso em campo. |
+| `p14_veterinario` | **P14** — Solicitar e incorporar parecer veterinário | 7 | `vw_restricoes_veterinarias_vigentes` | Solicitações de esclarecimento, pareceres externos, manifestações imutáveis com retificação encadeada, restrições sobre lotes animais e incorporação ao acompanhamento. |
+| `p16_solicitacoes` | **P16** — Analisar e encaminhar solicitações de atendimento | 6 | `vw_painel_triagem_encaminhamentos` | Demandas de atendimento, pedidos/respostas de complemento, triagem técnica, decisões institucionais, múltiplos encaminhamentos e providências protetivas urgentes. |
+| **Total** | **5 schemas integrados** | **42** | **5 views seguras** | **100% de aderência entre DERs, DDL, regras e testes.** |
+
+---
+
+## Arquitetura do Banco de Dados
+
+### Resumo Técnico
+- **SGBD:** PostgreSQL 15+ (validado em PostgreSQL 18.6 e compatível com Supabase gerenciado)
+- **Modelagem:** 42 tabelas em **3FN**, chaves substitutas `BIGINT GENERATED BY DEFAULT AS IDENTITY`, `TIMESTAMPTZ` (`America/Sao_Paulo`) e domínios controlados por `CHECK`
+- **Indexação:** **33 índices B-Tree** (chaves estrangeiras, filtros de status e pares `(organizacao_id, unidade_id)`) + **3 índices únicos parciais** (`uq_vinculo_vigente_org_unidade`, `uq_representante_produtor_vigente` e `uq_triagem_vigente_por_solicitacao`)
+- **Regras no SGBD:** **9 funções PL/pgSQL com triggers** (`SECURITY DEFINER` com `SET search_path` fixado)
+- **Segurança:** **6 roles** (`NOLOGIN NOBYPASSRLS`) + **35 políticas RLS** com `ENABLE` e `FORCE ROW LEVEL SECURITY` + **5 views** com `WITH (security_invoker = true)`
+
+### Diagrama Entidade-Relacionamento (DER Integrado)
+
+<div align="center">
+  <img src="diagramas/exportacoes/png/DER_Integrado.jpg" alt="DER Integrado do SilviPro - 5 Schemas e 42 Tabelas" width="100%" />
+</div>
+
+<details>
+  <summary><strong>Ver links para todos os DERs individuais e diagramas de negócio</strong></summary>
+
+- **DERs Individuais (Imagens):**
+  - [DER P06 — Operação de Campo](diagramas/exportacoes/png/DER_P6.drawio.png)
+  - [DER P12 — Mudas Florestais](diagramas/exportacoes/png/DER_P12.jpg)
+  - [DER P14 — Parecer Veterinário](diagramas/exportacoes/png/DER_P14.jpg)
+  - [DER P16 — Solicitações de Atendimento](diagramas/exportacoes/png/DER_P16.jpg)
+- **Diagramas de Modelo de Negócio (UML / PNG):**
+  - [Negócio P06](diagramas/exportacoes/png/Diagrama_Negocio_P06.png) · [Negócio P12](diagramas/exportacoes/png/Diagrama_Negocio_P12.png) · [Negócio P14](diagramas/exportacoes/png/Diagrama_Negocio_P14.png) · [Negócio P16](diagramas/exportacoes/png/Diagrama_Negocio_P16.png)
+- **Arquivos editáveis (`.drawio` e `.svg`):** disponíveis em [`diagramas/`](diagramas/).
+
+</details>
+
+---
+
+## Segurança, Papéis (RBAC) e Row Level Security (RLS)
+
+<div align="center">
+  <img src="diagramas/exportacoes/png/Atores_Permissoes.jpg" alt="Diagrama de Atores, Papéis PostgreSQL, Permissões e RLS" width="100%" />
+</div>
+
+### Matriz Resumida de Papéis
+
+| Papel de Negócio | Role PostgreSQL | Acesso ao SGBD | Atuação e Restrições Principais |
+| :--- | :--- | :---: | :--- |
+| **Gestora Institucional** | `silvipro_gestor` | Sim | Libera e cancela atividades (P06); decide aceite, recusa, duplicidade e prioridade (P16); consulta impactos (P12/P14). Bloqueada para validar orientações ou conferir execuções. |
+| **Técnico Extensionista** | `silvipro_tecnico` | Sim | Confere execuções (P06) e mudas (P12); solicita/registra pareceres veterinários (P14); executa triagens e complementos (P16). Não libera atividades nem decide aceite institucional sozinho. |
+| **Responsável Técnica (RT)** | `silvipro_resp_tecnica` | Sim | Exclusiva para validar/retirar orientações (`core`), emitir parecer após retirada (P06) e aprovar/recusar substituição técnica de mudas (P12); incorpora pareceres (P14) e atua em triagens (P16). |
+| **Operador de Campo** | `silvipro_operador` | Sim | Registra execuções, suspensões e evidências (P06); registra chegada física e uso de mudas (P12). Proibido de conferir o próprio trabalho; sem acesso a `p14_veterinario` e `p16_solicitacoes`. |
+| **Produtor / Proprietário** | `silvipro_produtor` | Sim | Leitura isolada à própria unidade (P06/P12) com minimização de contatos em `core.pessoa`; abre solicitações, responde complementos e cancela antes do encaminhamento (P16). Sem acesso a `p14_veterinario`. |
+| **Admin Organizacional** | `silvipro_admin_org` | Sim | Gerencia `pessoa`, `participacao_organizacional` e `participacao_unidade` dentro da própria organização (`core`). Sem acesso a dados técnicos dos processos P06, P12, P14 e P16. |
+| **Fornecedora de Mudas** | *Sem role* | Não | Registrada em `core.pessoa` (`fornecedor_externo`); dados inseridos pela equipe preservando autoria e origem. |
+| **Médica-Veterinária Externa** | *Sem role* | Não | Registrada em `core.pessoa` (`especialista_externa`); pareceres e restrições incorporados preservando `autora_profissional_id` distinto do registrador interno. |
+
+### Como o Isolamento RLS Funciona
+
+Todas as 35 políticas RLS utilizam `ENABLE` + `FORCE ROW LEVEL SECURITY` apoiadas pelas funções `core.fn_acesso_unidade_autorizado` e `core.fn_participacao_ativa_na_org`, verificando simultaneamente identidade (`app.current_pessoa_id`), organização (`app.current_organizacao_id`), vínculo com a unidade e `status = 'ativa'`. Dessa forma:
+- A suspensão ou desligamento de uma participação revoga o acesso **imediatamente** (`0 linhas` retornadas), preservando integralmente a autoria histórica;
+- O modelo foi desenhado para validação direta via `SET LOCAL ROLE` no SQL Editor do Supabase (sem alterar `anon`, `authenticated` ou `service_role`) e permite evolução direta para `auth.uid()`.
+
+---
+
+## Regras de Negócio Impostas no SGBD
+
+Entre as regras críticas garantidas por triggers e constraints diretamente no PostgreSQL:
+
+- **Integração P14 → P06 (`DN-P14-05`):** restrição veterinária vigente sobre um lote animal **bloqueia automaticamente** a liberação de atividades sobre esse lote em P06; a cessação exige confirmação profissional registrada (nunca cessa apenas pelo decurso do tempo).
+- **Integração P12 → P06 (`RN-P12-02`, `DN-P12-04`):** mudas em situação `divergente`, `pendente` ou `bloqueado` não podem ser aplicadas em campo, e o total acumulado utilizado nunca pode exceder `quantidade_conferida_disponivel`.
+- **Máquina de Estados e Governança de P06 (`OBJ-06`, `RN-P06-01`..`05`, `DN-P06-08`):** liberação exige vínculo ativo e dupla confirmação (técnico + gestor); término informado leva a `aguardando_conferencia`; atividades `concluida` ou `cancelada` nunca reabrem; se a orientação usada for `retirada` antes da conferência, a conclusão é bloqueada até o parecer da Responsável Técnica.
+- **Imutabilidade de Pareceres (`RN-P14-03`):** manifestações veterinárias já registradas não podem ser alteradas nem excluídas; correções geram nova emissão encadeada via `manifestacao_anterior_id`.
+- **Governança de Solicitações (`RN-P16-01`..`06`, `DN-P16-01`, `DN-P16-04`):** cancelamento retroativo após encaminhamento é bloqueado, ciclos na cadeia de duplicidade (`A -> B -> A`) são impedidos por travessia em trigger e decisões institucionais são exclusivas de `silvipro_gestor`.
+
+---
+
+## Estrutura do Repositório
 
 ```text
-SilviPro-Banco-de-Dados/
-├── README.md
-├── .gitignore
-├── Referências/                            # Fontes primarias originais (inalteradas)
-├── documentacao/
-│   └── Trabalho_SilviPro_ABNT.docx         # Trabalho academico completo em formato ABNT
+SilviPro/
+├── README.md                          # Documentação principal do repositório
+├── .gitignore                         # Proteção contra versionamento de credenciais e temporários
+├── sql/                               # Scripts SQL modulares (execução sequencial 00 → 09)
+│   ├── 00_configuracao.sql            # Diagnóstico de ambiente, extensões e timezone
+│   ├── 01_schemas.sql                 # Criação dos 5 schemas e revogação de PUBLIC
+│   ├── 02_tabelas.sql                 # 42 tabelas em 3FN, constraints e 36 índices
+│   ├── 03_regras_negocio.sql          # 9 triggers/funções PL/pgSQL e 5 views security_invoker
+│   ├── 04_usuarios_permissoes.sql     # 6 roles NOBYPASSRLS, GRANTs granulares e 35 políticas RLS
+│   ├── 05_insercao_dados.sql          # Carga de dados fictícios coerentes com as entrevistas
+│   ├── 06_consultas_manipulacao.sql   # 8 operações práticas (SELECT, JOIN, GROUP BY, DML)
+│   ├── 07_testes_validacao.sql        # Suíte automatizada de 24 testes (9 positivos + 15 negativos)
+│   ├── 08_demonstracao.sql            # Roteiro de 12 blocos para demonstração ao vivo
+│   └── 09_restauracao_dados.sql       # Limpeza controlada (TRUNCATE ... RESTART IDENTITY CASCADE)
+├── backup/
+│   └── silvipro_backup_portavel.sql   # Dump completo portável gerado via pg_dump (PostgreSQL 18.6)
 ├── diagramas/
-│   ├── DER_P6.drawio
-│   ├── DER_P12.drawio
-│   ├── DER_P14.drawio
-│   ├── DER_P16.drawio
-│   ├── DER_Integrado.drawio
-│   ├── Atores_Permissoes.drawio
-│   └── exportacoes/
-│       ├── png/                            # Exportacoes rasterizadas em alta resolucao
-│       └── svg/                            # Exportacoes vetoriais
-├── sql/
-│   ├── 00_configuracao.sql                 # Diagnostico inicial do ambiente Supabase
-│   ├── 01_schemas.sql                      # 5 schemas modulares + revogacao de PUBLIC
-│   ├── 02_tabelas.sql                      # 42 tabelas em 3FN, PK, FK, CHECK, UNIQUE e indices
-│   ├── 03_regras_negocio.sql               # 9 triggers de regras de negocio + 5 views seguras
-│   ├── 04_usuarios_permissoes.sql          # 6 roles NOBYPASSRLS, GRANT/REVOKE e 35 politicas RLS
-│   ├── 05_insercao_dados.sql               # Carga ficticia coerente dos 4 modelos
-│   ├── 06_consultas_manipulacao.sql        # SELECT, JOIN, GROUP BY, subconsultas, DML e TCL
-│   ├── 07_testes_validacao.sql             # 24 testes automatizados (9 positivos + 15 negativos)
-│   ├── 08_demonstracao.sql                 # Script exclusivo em 14 blocos para apresentacao ao vivo
-│   └── 09_restauracao_dados.sql            # Limpeza segura dos dados para repetir demonstracoes
-├── supabase/
-│   ├── Guia_Configuracao.md                # Tutorial completo passo a passo (12 etapas)
-│   ├── Guia_Seguranca.md                   # Arquitetura de 4 camadas, RLS e Supabase Auth
-│   └── Guia_Backup.md                      # Backup, restauracao e contingencia sem internet
+│   ├── diagrama modelo de negocio/    # Modelos de negócio UML (.drawio e .svg)
+│   ├── diagramas ER/                  # DERs editáveis (.drawio)
+│   └── exportacoes/png/               # Imagens prontas (DER Integrado, DERs individuais e Permissões)
+├── documentacao/
+│   ├── Logo SilviPro.jpeg             # Identidade visual do projeto
+│   ├── Silvipro- Banco de Dados.pdf   # Relatório técnico-acadêmico completo (ABNT)
+│   └── Slide SilviPro.pdf             # Apresentação do projeto
 ├── evidencias/
-│   ├── testes_positivos/                   # Resumo TP-01..TP-09 + pasta para prints Supabase
-│   ├── testes_negativos/                   # Resumo TN-01..TN-15 + pasta para prints Supabase
-│   └── resultados/                         # Logs reais de execucao no PostgreSQL 18.6 + README
-├── apresentacao/
-│   ├── Roteiro_Apresentacao.md             # Roteiro completo (22 passos + contingencia)
-│   └── Guia_Demonstracao_Pratica.md        # Guia bloco a bloco de 08_demonstracao.sql
-└── backup/
-    ├── silvipro_backup_portavel.sql        # Backup SQL portavel dos 5 schemas do SilviPro
-    └── contingencia_offline/               # Copia pronta de scripts, diagramas, logs e roteiro
-        ├── apresentacao/
-        ├── diagramas/
-        ├── evidencias/
-        └── sql/
+│   ├── resultados/                    # Logs reais das execuções (06 e 07)
+│   ├── testes_positivos/              # Evidências e resumo dos testes TP-01 a TP-09
+│   └── testes_negativos/              # Evidências e resumo dos testes TN-01 a TN-15
+└── Referências/                       # Documentação primária original do estudo de caso SilviPro
 ```
 
 ---
 
-## 4. Como Configurar o Supabase
+## Como Executar
 
-Siga o tutorial detalhado em [supabase/Guia_Configuracao.md](supabase/Guia_Configuracao.md):
-1. Crie uma conta gratuita em [https://supabase.com](https://supabase.com).
-2. Crie o projeto `silvipro-bd` (regiao `South America — Sao Paulo`, plano Free).
-3. Acesse **SQL Editor** no painel lateral esquerdo.
+### Pré-requisitos
+- Um projeto no **[Supabase](https://supabase.com/)** (plano gratuito) com acesso ao **SQL Editor**, **ou** uma instância local de **PostgreSQL 15+**.
+
+> **Nota de segurança:** nunca versionar arquivos `.env`, senhas ou chaves do Supabase. Todos os scripts foram projetados para rodar no banco gerenciado sem usar `CREATE DATABASE` ou alterar papéis internos do Supabase.
+
+### Opção 1 — Execução Modular (Supabase SQL Editor ou `psql`)
+
+Execute os scripts na ordem numérica exata:
+
+1. [`sql/00_configuracao.sql`](sql/00_configuracao.sql) — verifica versão do PostgreSQL, extensões e fuso horário (`America/Sao_Paulo`).
+2. [`sql/01_schemas.sql`](sql/01_schemas.sql) — cria os 5 schemas (`core`, `p06_operacao`, `p12_mudas`, `p14_veterinario`, `p16_solicitacoes`) e revoga privilégios de `PUBLIC`.
+3. [`sql/02_tabelas.sql`](sql/02_tabelas.sql) — cria as 42 tabelas em 3FN, constraints e índices.
+4. [`sql/03_regras_negocio.sql`](sql/03_regras_negocio.sql) — cria as 9 funções/triggers de regras de negócio e as 5 views com `security_invoker = true`.
+5. [`sql/04_usuarios_permissoes.sql`](sql/04_usuarios_permissoes.sql) — cria os 6 roles `NOLOGIN NOBYPASSRLS`, aplica `GRANT`/`REVOKE` e ativa as 35 políticas RLS.
+6. [`sql/05_insercao_dados.sql`](sql/05_insercao_dados.sql) — povoa a base com dados fictícios (2 organizações, 3 unidades produtivas, 10 pessoas, 6 atividades, 2 entregas de mudas, pareceres veterinários e 5 solicitações).
+7. [`sql/06_consultas_manipulacao.sql`](sql/06_consultas_manipulacao.sql) — executa 8 operações práticas de consulta e manipulação transacional.
+8. [`sql/07_testes_validacao.sql`](sql/07_testes_validacao.sql) — executa a bateria completa de 24 testes positivos e negativos e exibe o relatório consolidado.
+
+Via terminal com `psql` (PostgreSQL local):
+
+```bash
+psql -U postgres -d silvipro -v ON_ERROR_STOP=1 \
+  -f sql/00_configuracao.sql \
+  -f sql/01_schemas.sql \
+  -f sql/02_tabelas.sql \
+  -f sql/03_regras_negocio.sql \
+  -f sql/04_usuarios_permissoes.sql \
+  -f sql/05_insercao_dados.sql \
+  -f sql/06_consultas_manipulacao.sql \
+  -f sql/07_testes_validacao.sql
+```
+
+### Opção 2 — Restauração Rápida via Backup Portável (`psql`)
+
+Para subir a estrutura e os dados de uma só vez em PostgreSQL local:
+
+```bash
+createdb -U postgres silvipro
+psql -U postgres -d silvipro -f backup/silvipro_backup_portavel.sql
+```
+
+### Demonstração Interativa e Reset Seguro
+
+- **Roteiro ao vivo:** execute bloco por bloco o arquivo [`sql/08_demonstracao.sql`](sql/08_demonstracao.sql) (blocos `01` a `07` demonstram consultas, RLS e DML com `ROLLBACK`; blocos `08` a `12` provocam bloqueios propositais de `GRANT` e triggers).
+- **Restauração da base:** para retornar ao estado inicial limpo após experimentos, execute [`sql/09_restauracao_dados.sql`](sql/09_restauracao_dados.sql) seguido de [`sql/05_insercao_dados.sql`](sql/05_insercao_dados.sql).
 
 ---
 
-## 5. Como Executar os Scripts na Ordem Correta
+## Validação e Evidências
 
-No **SQL Editor** do Supabase, execute os scripts exatamente nesta sequencia:
+A suíte automatizada [`sql/07_testes_validacao.sql`](sql/07_testes_validacao.sql) foi executada integralmente em PostgreSQL 18.6, alcançando **100% de aprovação**:
 
-1. `sql/00_configuracao.sql`
-2. `sql/01_schemas.sql`
-3. `sql/02_tabelas.sql`
-4. `sql/03_regras_negocio.sql`
-5. `sql/04_usuarios_permissoes.sql`
-6. `sql/05_insercao_dados.sql` *(povoamento dos dados ficticios)*
+| Categoria | Faixa | Resultado | Detalhamento |
+| :--- | :---: | :---: | :--- |
+| **Testes Positivos** | `TP-01` a `TP-09` | **9 / 9 APROVADOS** | Fluxos autorizados por papel, RLS por unidade/organização, conferência com parecer da RT, uso de mudas no saldo e retificação encadeada ([ver resumo](evidencias/testes_positivos/README.md)). |
+| **Testes Negativos** | `TN-01` a `TN-15` | **15 / 15 APROVADOS** | Bloqueios reais de `GRANT`/`REVOKE`, isolamento RLS entre unidades, participação suspensa (`0 linhas`), `PK`/`FK`/`CHECK`, imutabilidade de pareceres, restrição veterinária bloqueando P06 e prevenção de ciclos em P16 ([ver resumo](evidencias/testes_negativos/README.md)). |
+| **Operações DML/DQL** | `Op. 01` a `Op. 08` | **8 / 8 EXECUTADAS** | Consultas multi-tabela, agregações, subconsultas `EXISTS` e transações sob `SET LOCAL ROLE` ([ver saída](evidencias/resultados/saida_06_consultas_manipulacao.txt)). |
 
----
-
-## 6. Como Testar Permissoes, RLS e Reproduzir os 24 Testes
-
-O SQL Editor do Supabase executa sessoes com o papel administrativo `postgres` (que ignora RLS). Para validar efetivamente as permissoes e as politicas RLS, os scripts utilizam `SET LOCAL ROLE` combinado com `app.current_pessoa_id` e `app.current_organizacao_id`:
-
-- Execute `sql/06_consultas_manipulacao.sql` para validar consultas analiticas, insercoes, atualizacoes e transacoes (`COMMIT`/`ROLLBACK`).
-- Execute `sql/07_testes_validacao.sql` para rodar todos os **24 testes** (`TP-01` a `TP-09` e `TN-01` a `TN-15`). O resultado esperado ao final e `total_testes = 24 | aprovados = 24 | reprovados = 0`.
-- Consulte [supabase/Guia_Seguranca.md](supabase/Guia_Seguranca.md) para explicacao detalhada dos 6 papeis e das 35 politicas RLS.
+- Log completo dos 24 testes: [`evidencias/resultados/saida_07_testes_validacao.txt`](evidencias/resultados/saida_07_testes_validacao.txt)
+- Log completo das manipulações: [`evidencias/resultados/saida_06_consultas_manipulacao.txt`](evidencias/resultados/saida_06_consultas_manipulacao.txt)
 
 ---
 
-## 7. Como Executar a Demonstracao Pratica
+## Documentação Complementar
 
-1. Consulte [apresentacao/Roteiro_Apresentacao.md](apresentacao/Roteiro_Apresentacao.md) e [apresentacao/Guia_Demonstracao_Pratica.md](apresentacao/Guia_Demonstracao_Pratica.md).
-2. Abra `sql/08_demonstracao.sql` no SQL Editor do Supabase e execute **um bloco por vez** (Blocos 01 a 14).
-
----
-
-## 8. Como Restaurar o Ambiente ao Estado Inicial
-
-Apos ensaios ou apresentacoes, execute no SQL Editor:
-1. `sql/09_restauracao_dados.sql` (limpa apenas os dados dos 5 schemas do SilviPro sem tocar em tabelas ou roles internos do Supabase).
-2. `sql/05_insercao_dados.sql` (recarrega os dados ficticios originais e sincroniza sequencias).
-
-Consulte [supabase/Guia_Backup.md](supabase/Guia_Backup.md) para procedimentos de backup portavel e contingencia offline.
+- [Relatório Técnico-Acadêmico Completo (PDF)](documentacao/Silvipro-%20Banco%20de%20Dados.pdf) — análise dos modelos, decisões de normalização, matriz de permissões, glossário e discussão dos resultados.
+- [Apresentação do Projeto (PDF)](documentacao/Slide%20SilviPro.pdf) — síntese visual da arquitetura e dos fluxos validados.
+- [Fontes Primárias do Estudo de Caso SilviPro](Referências/) — *Atividade v1.3*, *Entrevistas v0.9*, *Caderno de Cenários v1.17* e *Sugestões de Classes v2.1*.
 
 ---
 
-## 9. Transparencia de Validacao
+## Autores
 
-Todos os scripts SQL (`00` a `09`) foram executados e validados integralmente em **PostgreSQL 18.6 local** (com compatibilidade estrita ao ambiente gerenciado do Supabase), obtendo **24/24 testes aprovados** (logs reais em `evidencias/resultados/`). A criacao da conta/projeto na nuvem Supabase e a captura de telas do painel web dependem de acao manual do estudante conforme descrito em `supabase/Guia_Configuracao.md`.
+Projeto desenvolvido por estudantes do curso de **Bacharelado em Engenharia de Computação** — **Instituto Federal Fluminense (IFF) Campus Bom Jesus do Itabapoana (2026)**:
+
+- **Bernardo Pimentel**
+- **Bruno dos Passos**
+- **Carlos Henrique Brasil**
+- **Vitória Graciano**
+
+**Orientação:** Prof. Halisson — Disciplina de Banco de Dados.
