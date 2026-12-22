@@ -1,5 +1,3 @@
-<div align="center">
-  <img src="documentacao/Logo%20SilviPro.jpeg" alt="Logo SilviPro" width="220" />
 
   <h1>SilviPro — Banco de Dados Relacional</h1>
   <p>
