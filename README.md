@@ -239,4 +239,4 @@ Projeto desenvolvido por estudantes do curso de **Bacharelado em Engenharia de C
 - **Bruno dos Passos**
 - **Vitória Graciano**
 
-**Orientação:** Prof. Halisson — Disciplina de Banco de Dados.
+**Orientação:** Prof. Halisson — Disciplina de Banco de Dados e Dr. Fabrício Barros - Disciplina ASOO/PSOO
