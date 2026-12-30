@@ -18,7 +18,7 @@
 
 O **SilviPro** é um sistema de apoio ao acompanhamento técnico integrado de **sistemas silvipastoris** — ambientes produtivos que combinam simultaneamente **árvores, pastagens e animais** em uma mesma unidade produtiva — concebido para o **Instituto de Apoio à Produção Silvipastoril (IAPS)** e organizações parceiras.
 
-Este repositório reúne o projeto completo de banco de dados relacional desenvolvido na disciplina de **Banco de Dados** do curso de **Bacharelado em Engenharia de Computação** do **Instituto Federal Fluminense (IFF) — Campus Bom Jesus do Itabapoana**, sob orientação do **Prof. Halisson**.
+Este repositório reúne o projeto completo de banco de dados relacional desenvolvido na disciplina de **Banco de Dados** do curso de **Bacharelado em Engenharia de Computação** do **Instituto Federal Fluminense (IFF) — Campus Bom Jesus do Itabapoana**, sob orientação do **Prof. Halisson** e do **Dr. Fabrício Barros**.
 
 Mais do que armazenar cadastros, o banco impõe diretamente na camada do **PostgreSQL** (compatível com **Supabase**):
 - Integridade referencial e normalização até a **Terceira Forma Normal (3FN)**;
