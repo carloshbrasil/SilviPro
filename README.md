@@ -8,11 +8,7 @@
 
   <p>
     <img src="https://img.shields.io/badge/PostgreSQL-15%2B-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 15+" />
-    <img src="https://img.shields.io/badge/Supabase-Ready-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase Ready" />
-    <img src="https://img.shields.io/badge/Modelagem-3FN-0A66C2?style=for-the-badge" alt="Normalização 3FN" />
-    <img src="https://img.shields.io/badge/Arquitetura-5%20Schemas%20%7C%2042%20Tabelas-2E7D32?style=for-the-badge" alt="5 Schemas e 42 Tabelas" />
-    <img src="https://img.shields.io/badge/Seguran%C3%A7a-6%20Roles%20%7C%2035%20Policies%20RLS-B45309?style=for-the-badge" alt="6 Roles e 35 Políticas RLS" />
-    <img src="https://img.shields.io/badge/Testes-24%2F24%20Aprovados-16A34A?style=for-the-badge" alt="24 de 24 Testes Aprovados" />
+  
   </p>
 </div>
 
