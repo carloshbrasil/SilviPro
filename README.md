@@ -234,9 +234,9 @@ A suíte automatizada [`SilviPro/sql/07_testes_validacao.sql`](SilviPro/sql/07_t
 
 Projeto desenvolvido por estudantes do curso de **Bacharelado em Engenharia de Computação** — **Instituto Federal Fluminense (IFF) Campus Bom Jesus do Itabapoana (2026)**:
 
+- **Carlos Henrique Brasil**
 - **Bernardo Pimentel**
 - **Bruno dos Passos**
-- **Carlos Henrique Brasil**
 - **Vitória Graciano**
 
 **Orientação:** Prof. Halisson — Disciplina de Banco de Dados.
